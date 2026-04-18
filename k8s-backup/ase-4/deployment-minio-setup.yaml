@@ -1,0 +1,150 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    workload.user.cattle.io/workloadselector: apps.deployment-ase-4-minio-setup
+  name: minio-setup
+  namespace: ase-4
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 0
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      workload.user.cattle.io/workloadselector: apps.deployment-ase-4-minio-setup
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        workload.user.cattle.io/workloadselector: apps.deployment-ase-4-minio-setup
+      namespace: ase-4
+    spec:
+      containers:
+        - env:
+            - name: MINIO_ROOT_USER
+              value: minioadmin
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: rootPassword
+                  name: minio-secret
+                  optional: false
+            - name: MINIO_MONITOR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: rootPassword
+                  name: minio-secret
+                  optional: false
+            - name: MINIO_ASE_TEAM_1_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team1
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_2_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team2
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_3_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team3
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_5_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team5
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_6_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team6
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_7_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team7
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_8_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team8
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_9_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team9
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_10_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team10
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_11_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team11
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_12_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team12
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_13_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team13
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_14_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team14
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_15_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team15
+                  name: minio-user-passwords
+                  optional: false
+            - name: MINIO_ASE_TEAM_16_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: team16
+                  name: minio-user-passwords
+                  optional: false
+          image: ghcr.io/agile-software-engineering-25/team-4-minio-file-service:latest
+          imagePullPolicy: Always
+          name: minio-setup
+          resources: {}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: ase-4-sa
+      serviceAccountName: ase-4-sa
+      terminationGracePeriodSeconds: 30

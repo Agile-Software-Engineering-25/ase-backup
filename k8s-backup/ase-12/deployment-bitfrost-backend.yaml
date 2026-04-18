@@ -1,0 +1,153 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-12:bitfrost-service","ingressName":"ase-12:bitfrost-ingress","hostname":"bitfrost.sau-portal.de","path":"/.well-known","allNodes":false},{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-12:bitfrost-service","ingressName":"ase-12:bitfrost-ingress","hostname":"bitfrost.sau-portal.de","path":"/api","allNodes":false}]'
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/7xWbXPaOBD+L/pswJiXJv7GJTTNlRCPDencdDLMWl6Diiypkkzr6fi/38i8hCSQy8zd9ROW9Oyz77v8IqDYA2rDpCAhAaVMZ9MlHlkzkZGQXKPisipQWOKRAi1kYIGEvwgIIS1YJoVxR5l+Q2oN2rZmsk3BWo5tJjvMkXQDGgB2e63LD71eq4/DyxYMM79F+4GPaRf6FD+Q2iMcUuQNHSjVXpcpaoEWTUMkjAVBkYQkZTbX0thWCnSNIiPeCbyA4gz2nKkrMCsSkrw3vAgyf3iRX0LQS/PLwIdhToMB9C+gj35O8+4w+ECdweeVuBejoLEXDLa6gcMbhdS5p1FxRsGQsOsRjRvmwv+JGSt1NWEFsyQMPGKQI7VSO4kCLF1NfkN8amem1WBxWTWmSs6ZWM5VBha3lvxMSr3ExvYCfs4FbIBxSDmS0K89YivlmONngu4eC8X3JEeV9DuyXh8Fn0phgQnUhoRffxEUm+Z3J5qM44dxvEg+zWfX91+mxCMb4KV7WWqgmJec1N4BHd0ns5t4nCzm8eQI+i1LaaiksUuN5jsPO539oZ2l4aDfCzqgVJaepkrG8RHXoXqeTIzi2+nNIorvP95OxslidDW7fRgfiSgts2OBURQt/vwyW3we/5Usovkfk9urI3TOOIbOns4aK9NRZcoZXayxaissztPEtw+j2fgNHs02YPEU0c6B69FslNzP46vxfxC+E5zJOJ6O7sbvieWRWDRKki/38fVe7KOWhSsbg1Sj/YxVjLk7r7FyoQZjfki9b/nj2tvbTOr6VJr/Fz2PHmEFLJsgghA4GA6GnZfdEG66bb99SXbYqOQ8kpxRp+c2n0obaTTbic/ZBgUaE2mZNo2bA+OlxtlKo1lJnpGw55GVteoGrXtXYN0Q7QC1JVipOysEbledPRHxiJLakvDCv3DDgglmGfBr5FAlSKXIDAkD3yMKNZPZ4arre8SyAmVpn+6eJjAotWPeNvWhx6ODsgPWWUtcpDRCxv7Bu+G7vDswvcu97mv3Bqe902hkqSk205G7xdB8UVW6rdps5EJql7euH/TvGGlkvpdojoHBwC+OsYNu4KBuJCItNbPVlRQWfzYuAufyR6TZhnFc4thQ4M2WJ2EO3KBHKChIGWeWbc3KtFQk/EpGkwl5rLdRvRe8iqW0HxlHUxmLxU68WS6gbaneqij/PUF/GeqXEa09spG8LPBOlmJXFoX7jPZ8SnWaHXSojObkevUZzhbqCeIOrxBnZ96JZt0iWq6rn2JFQqtL9Igp0x3nqel5Rufzef0vVL4Y/I+uR05USG5utCyVq2Pf94guxejEzVQKVwF7Nc3d3KDegpra0xtGcUSpc2u6ywDmUHI3eSzqgomm9G7c4o2ep9fVyDa9uy1eKFtdM/dfqX6VrJOPh2S/Ha/tOG4KfWvbncyQhH03o5jFYqt+N6RfpV+dz+ZO5GX21Jlk7C2ZvmFtXT/WdV3/HQAA//9Gf4xe1AsAAA
+    objectset.rio.cattle.io/id: 12c2ae13-9733-4e69-a6d0-c420eb1a4ce7
+  labels:
+    app.kubernetes.io/instance: bitfrost-backend
+    app.kubernetes.io/name: bitfrost-backend
+    objectset.rio.cattle.io/hash: f3682d068f9a23bf920a6fc25a48a4e0fcf1627c
+  name: bitfrost-backend
+  namespace: ase-12
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: bitfrost-backend
+      app.kubernetes.io/name: bitfrost-backend
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/instance: bitfrost-backend
+        app.kubernetes.io/name: bitfrost-backend
+      namespace: ase-12
+    spec:
+      containers:
+        - env:
+            - name: SERVER_SHUTDOWN
+              value: graceful
+            - name: POSTGRES_URL
+              value: jdbc:postgresql://postgres.db:5432/appdb
+            - name: POSTGRES_USER
+              value: ase-12
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: APP_JWT_KEYS_PUBLIC
+              value: file:/app/keys/public_key.pem
+            - name: APP_JWT_KEYS_PRIVATE
+              value: file:/app/keys/private_key.pem
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres.db:5432/appdb
+            - name: SPRING_DATASOURCE_USERNAME
+              value: ase-12
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: password
+                  name: bitfrost-postgres
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: password
+                  name: bitfrost-postgres
+            - name: APP_JWT_ISSUER-URI
+              value: https://bitfrost.sau-portal.de
+          image: janne5656/bitfrost-backend:v1.0.11
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: app
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 6
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: '1'
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: false
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: /actuator/health
+              port: 8080
+              scheme: HTTP
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /app/data
+              name: data
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /app/keys/private_key.pem
+              name: bitfrost-private-key
+              readOnly: true
+              subPath: private_key.pem
+            - mountPath: /app/keys/public_key.pem
+              name: bitfrost-private-key
+              readOnly: true
+              subPath: public_key.pem
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      serviceAccount: default
+      serviceAccountName: default
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir: {}
+          name: tmp
+        - emptyDir: {}
+          name: data
+        - name: bitfrost-private-key
+          secret:
+            defaultMode: 420
+            items:
+              - key: private_key.pem
+                path: private_key.pem
+              - key: public_key.pem
+                path: public_key.pem
+            secretName: bitfrost-private-key

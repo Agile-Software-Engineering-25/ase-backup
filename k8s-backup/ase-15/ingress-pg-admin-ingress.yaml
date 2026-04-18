@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-15:pgadmin","ingressName":"ase-15:pg-admin-ingress","hostname":"sau-portal.de","path":"/ase-15/pgadmin","allNodes":false}]'
+    kubernetes.io/ingress.class: traefik
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: 'ase-15-pgadmin-strip@kubernetescrd,
+
+      ase-15-pgadmin-headers@kubernetescrd
+
+      '
+  name: pg-admin-ingress
+  namespace: ase-15
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: pgadmin
+                port:
+                  number: 80
+            path: /ase-15/pgadmin
+            pathType: Prefix

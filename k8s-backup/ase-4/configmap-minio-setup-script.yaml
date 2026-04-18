@@ -1,0 +1,29 @@
+apiVersion: v1
+data:
+  minio-setup.sh: "#!/bin/bash\nset -e\nset -x\nMC_ALIAS=\"${MC_ALIAS:-localminio}\"\
+    \nMINIO_URL=\"${MINIO_URL:-http://minio-service:9000}\"\nADMIN_ACCESS_KEY=\"${MINIO_ACCESS_KEY}\"\
+    \nADMIN_SECRET_KEY=\"${MINIO_SECRET_KEY}\"\n\n# List of users - must correspond\
+    \ to secret keys\nUSERS=(\"user1\" \"user2\")\n\nmc alias set $MC_ALIAS $MINIO_URL\
+    \ $ADMIN_ACCESS_KEY $ADMIN_SECRET_KEY\n\nfor username in \"${USERS[@]}\"; do\n\
+    \  password_var=\"${username}\"\n  password=\"${!password_var}\"  # indirect expansion\
+    \ to get env var named after user\n\n  bucket=$username\n  policy_name=\"${username}-policy\"\
+    \n  policy_file=\"/tmp/${policy_name}.json\"\n\n  echo \"Creating bucket: $bucket\"\
+    \n  mc mb $MC_ALIAS/$bucket || echo \"Bucket may already exist\"\n\n  echo \"\
+    Adding user: $username\"\n  mc admin user add $MC_ALIAS $username $password ||\
+    \ echo \"User may already exist\"\n\n  echo \"Generating policy for $username\"\
+    \n  cat > $policy_file <<EOF\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\"\
+    : [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:*\"],\n    \
+    \  \"Resource\": [\n        \"arn:aws:s3:::${bucket}\",\n        \"arn:aws:s3:::${bucket}/*\"\
+    \n      ]\n    }\n  ]\n}\nEOF\n\n  echo \"Adding policy $policy_name\"\n  mc admin\
+    \ policy add $MC_ALIAS $policy_name $policy_file || echo \"Policy may already\
+    \ exist\"\n\n  echo \"Setting policy for user $username\"\n  mc admin policy set\
+    \ $MC_ALIAS $policy_name user=$username\n\ndone\n"
+kind: ConfigMap
+metadata:
+  annotations:
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/3yQQWvzMAyG/8r3aTvWqZM6qRvYofRUWHcZ7BQYki2v3lI71N4YhPz3kW6FnXYSLxLPg94RcPBPfE4+Bmjho4QFWMwI7QgnH3wUifP7UKQjtHDzf0k+LAnTsQuJ8z/BP/OzC4fd8/Z+v3286+B2vIZW9NFgfyFNHXThsH+AaQFvPlhoYReD8y8HHGABJ854NWMIMWP2MaQ5RnplkxPn4uxjYTDnngsfl35mGF2vSuWcWJebWihyldhocmLFpCUpRRt2s7JH4v5P3BEvXzZoSUlZSb2yrmxqkrIkW69tVWvbGEuVZK0aPUMDnhja302JZM5+yPC9SwOa+QATCwXT9BUAAP//ND0LA28BAAA
+    objectset.rio.cattle.io/id: c85314ff-7195-4bf2-98bf-3eb80b44b9ef
+  labels:
+    objectset.rio.cattle.io/hash: 6adb4002083df165b001bd57d258d6cdb20e8468
+  name: minio-setup-script
+  namespace: ase-4

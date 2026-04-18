@@ -1,0 +1,11 @@
+apiVersion: v1
+data:
+  servers.json: "{\n  \"Servers\": {\n    \"1\": {\n      \"Name\": \"Postgres (db)\"\
+    ,\n      \"Group\": \"Local\",\n      \"Host\": \"postgres.db\",\n      \"Port\"\
+    : 5432,\n      \"MaintenanceDB\": \"appdb\",\n      \"Username\": \"k3s_team\"\
+    ,\n      \"SSLMode\": \"prefer\",\n      \"ConnectNow\": false,\n      \"Comment\"\
+    : \"Admin overview (superuser).\"\n    }\n  }\n}\n"
+kind: ConfigMap
+metadata:
+  name: pgadmin-servers
+  namespace: ase-15

@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-12:bitfrost-frontend-service","ingressName":"ase-12:bitfrost-frontend-ingress","hostname":"bitfrost.sau-portal.de","path":"/","allNodes":false}]'
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/3yRsY7UMBCG32XqxJfs5vYSt1Q0iALRIIqxPbmYZO1oZnLHKcq7I+8eiAYkF7b0zff/tnfANX4llpgTWEikr5nnmJ7N3IuJ+eGlhQrmmAJY+JiemUSggispBlQEuwOmlBU15iTlmN0P8iqkhmM2HlUXKqJYDE3f9v05+Lq9uK7uPHV1P4SxPrlHbJquPY+XHipQRhrjbOI90MybI06kdKvEeVNiQ0n5bc0xqYCFV3JCfmOCo4IFHS3/bTOhTGBhOPX4dGrx8QmHS+NdwGFoWj+cyXVhvLgTnocwYlukCa8EFlzUkbNoPXJOSinU8c+zFERW9IVDobo9lUFZyZcu79yHBUU+3WXvF4UKeFtIwH7bYcqif+UYwa1eMysuJhBUMKmuRbeiTvcJh36m8kM7CPFLLPn7v/v+Zioo2hu6XR0x2L45jqO6mcHCA9y3X97WIvrMNMafcHw/yvoVAAD//xhQWxY5AgAA
+    objectset.rio.cattle.io/id: 081883dc-16b4-4ce4-89df-2b5a00413f68
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+  labels:
+    objectset.rio.cattle.io/hash: 928a721a57a960cbda9901c93eb4df6b2a39dfa1
+  name: bitfrost-frontend-ingress
+  namespace: ase-12
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: bitfrost.sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: bitfrost-frontend-service
+                port:
+                  number: 80
+            path: /
+            pathType: Prefix

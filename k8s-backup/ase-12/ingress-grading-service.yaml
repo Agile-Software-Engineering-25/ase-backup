@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":443,"protocol":"HTTPS","serviceName":"ase-12:grading-service","ingressName":"ase-12:grading-service","hostname":"sau-portal.de","path":"/exa-grad/grading-service","allNodes":false}]'
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+  name: grading-service
+  namespace: ase-12
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: grading-service
+                port:
+                  number: 80
+            path: /exa-grad/grading-service
+            pathType: Prefix
+  tls:
+    - hosts:
+        - sau-portal.de
+      secretName: tls-to-come

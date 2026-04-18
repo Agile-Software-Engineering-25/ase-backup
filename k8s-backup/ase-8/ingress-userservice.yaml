@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-8:userservice","ingressName":"ase-8:userservice","hostname":"sau-portal.de","path":"/masterdata","allNodes":false}]'
+    kubernetes.io/ingress.class: traefik
+  name: userservice
+  namespace: ase-8
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: userservice
+                port:
+                  number: 8080
+            path: /masterdata
+            pathType: Prefix

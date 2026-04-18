@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-5:ase-backend-newsfeed","ingressName":"ase-5:ase-backend-newsfeed","hostname":"sau-portal.de","path":"/backend-newsfeed","allNodes":false}]'
+    traefik.ingress.kubernetes.io/rewrite-target: /
+  labels:
+    app: backend-newsfeed
+    environment: ase-5
+    managed-by: kustomize
+  name: ase-backend-newsfeed
+  namespace: ase-5
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: ase-backend-newsfeed
+                port:
+                  number: 8080
+            path: /backend-newsfeed
+            pathType: Prefix

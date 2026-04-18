@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-15:ase-notification-service","ingressName":"ase-15:ase-notification-service","hostname":"sau-portal.de","path":"/notification-service","allNodes":false}]'
+    traefik.ingress.kubernetes.io/rewrite-target: /
+  labels:
+    app: notification-service
+    environment: ase-15
+    managed-by: kustomize
+  name: ase-notification-service
+  namespace: ase-15
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: ase-notification-service
+                port:
+                  number: 8080
+            path: /notification-service
+            pathType: Prefix

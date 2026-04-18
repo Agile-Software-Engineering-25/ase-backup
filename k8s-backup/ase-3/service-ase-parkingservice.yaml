@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: parkingservice
+    environment: ase-3
+    managed-by: kustomize
+  name: ase-parkingservice
+  namespace: ase-3
+spec:
+  internalTrafficPolicy: Cluster
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: 8080
+  selector:
+    app: parkingservice
+    environment: ase-3
+    managed-by: kustomize
+  sessionAffinity: None
+  type: ClusterIP

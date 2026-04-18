@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: exagrad-student-service
+    environment: ase-13
+    managed-by: kustomize
+  name: ase-exagrad-student-service
+  namespace: ase-13
+spec:
+  internalTrafficPolicy: Cluster
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: 8080
+  selector:
+    app: exagrad-student-service
+    environment: ase-13
+    managed-by: kustomize
+  sessionAffinity: None
+  type: ClusterIP

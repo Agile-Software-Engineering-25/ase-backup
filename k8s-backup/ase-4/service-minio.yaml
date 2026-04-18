@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/4SQsW7jMBBE/2Vqyifaki2xvGuvMHCHNEGKFbmKmchcgiQMBIb+PaCDGKmScgYzb7FzBUX/wCl7CTC4aCi8+uBg8I/TxVuGwpkLOSoEcwWFIIWKl5CrlOmFbclcNsnLxlIpC2+8/PKVcOBp1Dy3zTyRa7rtTM3UMzc8dkOv97ol22NVWGji5VvcifIJBm7fOh46vRuHnkbedbt5GA6a+6klve3JDZOjXusKDXRmGJx98IIPmSPZ6lHmpquZHNnWs1FSyTCP188WRQ91s2HGtm0VYpIiVhYY/P9zhEKh9MzleI+s6t62ErIs/JWgfybo9Ukh88K2SLpNHeP9gVWhvMUK/yvkftNCwXLCur4HAAD//0fyvn3BAQAA
+    objectset.rio.cattle.io/id: 7eb91ef0-fbad-42fa-b5ee-e94851610ac5
+  labels:
+    objectset.rio.cattle.io/hash: d60de8413985a9e343f8871e5b0a125ad8bda511
+  name: minio
+  namespace: ase-4
+spec:
+  allocateLoadBalancerNodePorts: true
+  externalTrafficPolicy: Cluster
+  internalTrafficPolicy: Cluster
+  ports:
+    - name: api
+      nodePort: 30933
+      port: 9000
+      protocol: TCP
+      targetPort: 9000
+    - name: console
+      nodePort: 32071
+      port: 9001
+      protocol: TCP
+      targetPort: 9001
+  selector:
+    app: minio
+  sessionAffinity: None
+  type: LoadBalancer

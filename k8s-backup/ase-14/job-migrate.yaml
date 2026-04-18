@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    batch.kubernetes.io/controller-uid: cd1b0fd2-28eb-42f1-bac1-09ac94bbee41
+    batch.kubernetes.io/job-name: migrate
+    controller-uid: cd1b0fd2-28eb-42f1-bac1-09ac94bbee41
+    job-name: migrate
+  name: migrate
+  namespace: ase-14
+spec:
+  backoffLimit: 6
+  completionMode: NonIndexed
+  completions: 1
+  manualSelector: false
+  parallelism: 1
+  podReplacementPolicy: TerminatingOrFailed
+  selector:
+    matchLabels:
+      batch.kubernetes.io/controller-uid: cd1b0fd2-28eb-42f1-bac1-09ac94bbee41
+  suspend: false
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        batch.kubernetes.io/controller-uid: cd1b0fd2-28eb-42f1-bac1-09ac94bbee41
+        batch.kubernetes.io/job-name: migrate
+        controller-uid: cd1b0fd2-28eb-42f1-bac1-09ac94bbee41
+        job-name: migrate
+      namespace: ase-14
+    spec:
+      affinity: {}
+      containers:
+        - command:
+            - sleep
+            - '3600'
+          envFrom:
+            - secretRef:
+                name: exam-db-config
+                optional: false
+          image: postgres:17.6
+          imagePullPolicy: Always
+          name: container-0
+          resources: {}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Never
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30

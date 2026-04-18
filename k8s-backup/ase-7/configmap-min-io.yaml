@@ -1,0 +1,10 @@
+apiVersion: v1
+data:
+  MINIO_BUCKET_NAME: ase-team-7
+  MINIO_ENDPOINT: file-service.sau-portal.de
+  MINIO_PORT: '443'
+  MINIO_TLS: 'true'
+kind: ConfigMap
+metadata:
+  name: min-io
+  namespace: ase-7

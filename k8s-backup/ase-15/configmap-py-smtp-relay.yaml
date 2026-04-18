@@ -1,0 +1,42 @@
+apiVersion: v1
+data:
+  app.py: "import os, smtplib, ipaddress, sys\nimport smtpd, asyncore\nfrom email\
+    \ import policy\nfrom email.parser import Parser\nfrom email.message import EmailMessage\n\
+    from email.utils import formatdate, make_msgid\n\nGMAIL_USER = os.environ[\"GMAIL_USER\"\
+    ]\nGMAIL_APP_PASSWORD = os.environ[\"GMAIL_APP_PASSWORD\"]\nFROM_NAME = os.environ.get(\"\
+    FROM_NAME\", \"SAU Portal\")\nLISTEN_HOST = os.environ.get(\"LISTEN_HOST\", \"\
+    0.0.0.0\")\nLISTEN_PORT = int(os.environ.get(\"LISTEN_PORT\", \"25\"))\nOVERRIDE_HEADER_FROM\
+    \ = os.environ.get(\"OVERRIDE_HEADER_FROM\", \"true\").lower() == \"true\"\nMAX_SIZE\
+    \ = int(os.environ.get(\"MAX_SIZE\", \"20971520\"))  # 20 MB\nALLOW_NETS = [ipaddress.ip_network(n.strip(),\
+    \ strict=False)\n              for n in os.environ.get(\"ALLOW_NETS\", \"10.42.0.0/16,10.43.0.0/16,127.0.0.0/8,::1/128\"\
+    ).split(\",\") if n.strip()]\n\ndef allowed_peer(ip_str: str) -> bool:\n  try:\n\
+    \    ip = ipaddress.ip_address(ip_str)\n  except ValueError:\n    return False\n\
+    \  return any(ip in net for net in ALLOW_NETS)\n\nclass RelayServer(smtpd.SMTPServer):\n\
+    \  def process_message(self, peer, mailfrom, rcpttos, data, **kwargs):\n    peer_ip\
+    \ = peer[0] if isinstance(peer, tuple) and len(peer) >= 1 else \"0.0.0.0\"\n \
+    \   if not allowed_peer(peer_ip):\n      print(f\"DENY {peer_ip}: not in allowed\
+    \ nets\", file=sys.stderr)\n      return \"554 5.7.1 Relay access denied\"\n\n\
+    \    if len(data) > MAX_SIZE:\n      return \"552 5.3.4 Message size exceeds fixed\
+    \ maximum size\"\n\n    # Parse incoming message (string)\n    msg_in = Parser(policy=policy.SMTP).parsestr(data)\n\
+    \n    # Ensure Date and Message-ID\n    if \"Date\" not in msg_in:\n      msg_in[\"\
+    Date\"] = formatdate(localtime=True)\n    if \"Message-Id\" not in msg_in and\
+    \ \"Message-ID\" not in msg_in:\n      msg_in[\"Message-Id\"] = make_msgid(domain=\"\
+    gmail.com\")\n\n    # Optionally normalize header From to the Gmail account\n\
+    \    if OVERRIDE_HEADER_FROM:\n      from_value = f\"{FROM_NAME} <{GMAIL_USER}>\"\
+    \n      if \"From\" in msg_in:\n        msg_in.replace_header(\"From\", from_value)\n\
+    \      else:\n        msg_in[\"From\"] = from_value\n\n    # Envelope sender ->\
+    \ Gmail for DMARC alignment\n    envelope_from = GMAIL_USER\n\n    try:\n    \
+    \  with smtplib.SMTP(\"smtp.gmail.com\", 587, timeout=30) as s:\n        s.starttls()\n\
+    \        s.login(GMAIL_USER, GMAIL_APP_PASSWORD)\n        s.sendmail(envelope_from,\
+    \ rcpttos, msg_in.as_bytes())\n      print(f\"OK relay from={mailfrom} to={rcpttos}\
+    \ msgid={msg_in.get('Message-Id')}\")\n      return \"250 2.0.0 OK\"\n    except\
+    \ smtplib.SMTPException as e:\n      print(f\"ERROR upstream SMTP: {e}\", file=sys.stderr)\n\
+    \      return \"451 4.3.0 Upstream SMTP error\"\n    except Exception as e:\n\
+    \      print(f\"ERROR internal: {e}\", file=sys.stderr)\n      return \"451 4.3.0\
+    \ Internal error\"\n\nif __name__ == \"__main__\":\n  server = RelayServer((LISTEN_HOST,\
+    \ LISTEN_PORT), None)\n  print(f\"Python SMTP relay listening on {LISTEN_HOST}:{LISTEN_PORT}\"\
+    )\n  try:\n    asyncore.loop()\n  except KeyboardInterrupt:\n    pass"
+kind: ConfigMap
+metadata:
+  name: py-smtp-relay
+  namespace: ase-15

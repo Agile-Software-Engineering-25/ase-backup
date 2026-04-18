@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-9:stammdaten-studieneinheiten","ingressName":"ase-9:stammdaten-studieneinheiten","hostname":"sau-portal.de","path":"/api/masterdata/studies","allNodes":false}]'
+    traefik.ingress.kubernetes.io/rewrite-target: /
+  labels:
+    app: stammdaten-studieneinheiten
+  name: stammdaten-studieneinheiten
+  namespace: ase-9
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: stammdaten-studieneinheiten
+                port:
+                  number: 8080
+            path: /api/masterdata/studies
+            pathType: Prefix

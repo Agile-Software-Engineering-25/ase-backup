@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-smtp-from-apps
+  namespace: ase-15
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              access-smtp-relay: 'true'
+      ports:
+        - port: 25
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app: smtp-relay
+  policyTypes:
+    - Ingress

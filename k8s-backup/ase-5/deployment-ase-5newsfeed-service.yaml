@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-5:ase-5newsfeed-service","ingressName":"ase-5:ase-5newsfeed-service","hostname":"sau-portal.de","path":"/api/newsfeed","allNodes":false},{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-5:ase-newsfeed-service","ingressName":"ase-5:ase-newsfeed-service","hostname":"sau-portal.de","path":"/newsfeeddd","allNodes":false}]'
+  labels:
+    app: newsfeed-service
+    environment: ase-5
+    managed-by: kustomize
+  name: ase-5newsfeed-service
+  namespace: ase-5
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: newsfeed-service
+      environment: ase-5
+      managed-by: kustomize
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        cattle.io/timestamp: '2025-11-06T09:27:06Z'
+      creationTimestamp: null
+      labels:
+        app: newsfeed-service
+        environment: ase-5
+        managed-by: kustomize
+    spec:
+      containers:
+        - env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  key: POSTGRES_USER
+                  name: postgres-secret
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: POSTGRES_PASSWORD
+                  name: postgres-secret
+          image: ghcr.io/agile-software-engineering-25/team-5-backend-newsfeed:latest
+          imagePullPolicy: Always
+          name: newsfeed-service
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 300m
+              memory: 1Gi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30

@@ -1,0 +1,9 @@
+apiVersion: v1
+data:
+  DB_HOST: postgres.db
+  DB_NAME: appdb
+  DB_PORT: '5432'
+kind: ConfigMap
+metadata:
+  name: exam-db-config
+  namespace: ase-14

@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-4:minio","ingressName":"ase-4:minio-ingress-console","hostname":"file-service-interface.sau-portal.de","path":"/","allNodes":false},{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-4:minio","ingressName":"ase-4:minio-ingress-console","hostname":"file-service.sau-portal.de","path":"/","allNodes":false}]'
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/3xTb0/bPBD/LvfahhgaaPMOwfNIaECjMpimqaouzgU8HNuz3UwV8nefnNKuG9veVHfX35/zz84roFOP5IOyBipA58LxIIDBizItVHBFTttNTyYCg54ithgRqldAY2zEqKwJubXNV5IxUDzyyh5JjFHTkbLHKoucUzMT1BW8a7Dlk5MOeVMScZpNpqU4EwXKEhIDjQ3pf8o9Y3iGCtqzoqXpRJzOpiXO6HRy2k2n54LKpkBxUmI7bVoshciiBnuCCrrAe2WUhe0kOJR5jIH4JMOCI5mdPTmtJAaoBINAmmS0Pv/RY5TPN/sN0TmoYCuZEoNIvdMYaYQe5KT/ytg5SmsiKkM+QPXlFdA/5QIC+YE8MDgepRhwLq0JVhPHtvUUAjCoZkUhYMmAzDCy3057e313PV8t5vOPq4f7/xbAYEC9pp0/tr0ykNif8PXF/f2n+eJqx/nf2z6vGUh6ih9os6Au9y+0gQq8tbHGEL5b38I+7NGEbxmQ0jujen5zffl5Na8vVg+Lm4PtIC0ZqB6fcvNtjZt86aPa9rfKEYf4mxMwcNbHbX77OGvr4xhQkf3fj0X2Gqxe93Rr1+aN3ueyxpif2S75X041ztLyJzkcBn+AYeDydxUimfg4Ii81qjFLmYu7t4epNPF82UoSd4OElJYppfQjAAD//w00bJOaAwAA
+    objectset.rio.cattle.io/id: 7eb91ef0-fbad-42fa-b5ee-e94851610ac5
+  labels:
+    objectset.rio.cattle.io/hash: d60de8413985a9e343f8871e5b0a125ad8bda511
+  name: fs-minio
+  namespace: ase-4
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: minio
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: minio
+    spec:
+      containers:
+        - args:
+            - server
+            - /data
+            - --console-address
+            - :9001
+          env:
+            - name: MINIO_ROOT_USER
+              value: minioadmin
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: rootPassword
+                  name: minio-secret
+            - name: MINIO_POLICY_OPA_URL
+          image: quay.io/minio/minio:latest
+          imagePullPolicy: Always
+          name: minio
+          ports:
+            - containerPort: 9000
+              protocol: TCP
+            - containerPort: 9001
+              protocol: TCP
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /data
+              name: minio-data
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: minio-data
+          persistentVolumeClaim:
+            claimName: file-service-pvc

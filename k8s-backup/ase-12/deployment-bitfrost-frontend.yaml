@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-12:bitfrost-frontend-service","ingressName":"ase-12:bitfrost-frontend-ingress","hostname":"bitfrost.sau-portal.de","path":"/","allNodes":false}]'
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/7yU33PbNgzH/xc8y7EkW/6ht9yy5XaXZr522UsvDxAF2WgpkiMhL7qc/vcdJS9OG7fb7aFvEvAFCHwA8hnQ8R/kA1sDJaBzYX7MIIHPbGoo4Yactn1LRiCBlgRrFITyGdAYKyhsTYi/tvpESgLJlWd7pVBE0xXbOccky7wq1DrH2TrNabbc5jTDbIUztdwuVN7kaVEVMCSgsSI9pkPnrj53FXlDQmFMZIKgUQQlVCyNt0FmjbdGyNSQXAgw2H5L/K1iDxgOUMJqmy/XCuumSBe4yZpiUxTLfIvpZpmn61RhTUWabqpY8ndOia7gcCwZA82yPAYERyp26MlpVhigzBIIpEmJ9dHRoqjD3Q8hMcR6xKPQvh9rslqz2T+4GoWmWp4+dH5PY5EtPj0YPCJrrDRBmQ4JSO9i6vdfBEY7tU7/k+TV1vyYCQ+vOCtrBNmQD1B+fAZuMbYDn9AYKlbFav4mvMyopnq9bKhQVG/TfLupNpssK7aLRbZqaFNv1wqSKdWu03pnNaseSvi1ubey8xSm66L5SIZC2HlbjSQaZN15+v3gKRysrqFcJHAQcbck0e9Q4v7NIQFnvUC5iYzZsDDqG9LYfyBlTR2gzNMEHHm29YspSxMQbsl2cradVxSdO+WdSLyA2Z2OelHGimB4TMAT1vwvHaz+bwfZ2w6Kyw14Crbzisa90dyyjF/KdVBCNr5LrfVxAFmaL98xjDF/dhReC/MibV9riyyP0rgqpDrP0v8U5/809oFa2792no+saU8/B4V6fOugbFAHSkChw4o1C09l1d46KD/C9d0dPA4Tut+M7t9bK7+wptAHoRZK8R2Ntw69dO57m5H+B7Bf8xsSOFrdtfTOduY05zZ+7k7h0jp4mXP8GZKvFEf0c4XqQHOzZ/N0Vo/Gt3rfmbMm/gyPcXUuMG3Crbedi5NP0yRqry9Y7q2JzCZSJ9tDID+Jxmn5Iyu6ViqWcT8dXFODnY6XTsi3bMZh3XpUtPsSUcQ6IZroUOukv+H48g5vwFx0njlcdJ8QDMPwdwAAAP//26OwN1sHAAA
+    objectset.rio.cattle.io/id: 42b5c72a-702e-492e-a16a-c493c2f205b5
+  labels:
+    app.kubernetes.io/instance: bitfrost-frontend
+    app.kubernetes.io/name: bitfrost-frontend
+    objectset.rio.cattle.io/hash: 69247cadf503a81f5855429a0842070cade5008b
+  name: bitfrost-frontend
+  namespace: ase-12
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: bitfrost-frontend
+      app.kubernetes.io/name: bitfrost-frontend
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/instance: bitfrost-frontend
+        app.kubernetes.io/name: bitfrost-frontend
+      namespace: ase-12
+    spec:
+      containers:
+        - image: janne5656/bitfrost-frontend:v1.0.5
+          imagePullPolicy: Always
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 80
+              scheme: HTTP
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: app
+          ports:
+            - containerPort: 80
+              name: http
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 6
+            httpGet:
+              path: /
+              port: 80
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: '1'
+              memory: 1Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: false
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: /
+              port: 80
+              scheme: HTTP
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /var/cache/nginx
+              name: cache
+            - mountPath: /run
+              name: run
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      serviceAccount: default
+      serviceAccountName: default
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir: {}
+          name: tmp
+        - emptyDir: {}
+          name: cache
+        - emptyDir: {}
+          name: run

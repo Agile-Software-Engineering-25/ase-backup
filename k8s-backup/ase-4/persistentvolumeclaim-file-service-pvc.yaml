@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/3zPMVPzMAwG4P+iOekXN3GbZP0GJg6OoQwcg2y/oYbEDpbbpZf/zrnsbJJe3XPSjXj1JyTxMdBIV0UVffngaKTnMpWMkE9xviz4P7NfqKIFmR1npvFGHELMnH0MUtpoPmGzIO+SjzvLOc/Y+fjPF+8IMyhMTT0ZdnW3n7g2GqgxdL1WB9Ww1bRVNLPB/Cd3ZjnTSO7QOPSdaode84C2a6e+Pypo07Daa3a9cayVKmjgBTTS5GfUgnT1FvV6tfSbyMq2xCyou7IuK+z9P2sh8hgdhMY3egG71+QznoIFvVeUIPGSLO7nJnxfIPleS46JP4rZNg+etm3bfgIAAP//v+iod2sBAAA
+    objectset.rio.cattle.io/id: 7eb91ef0-fbad-42fa-b5ee-e94851610ac5
+    volume.beta.kubernetes.io/storage-provisioner: rancher.io/local-path
+    volume.kubernetes.io/selected-node: ecs-thor
+    volume.kubernetes.io/storage-provisioner: rancher.io/local-path
+  labels:
+    objectset.rio.cattle.io/hash: d60de8413985a9e343f8871e5b0a125ad8bda511
+  name: file-service-pvc
+  namespace: ase-4
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 30Gi
+  storageClassName: local-path
+  volumeMode: Filesystem
+  volumeName: pvc-69a86f23-547b-4e6c-86f2-43397e7c7761

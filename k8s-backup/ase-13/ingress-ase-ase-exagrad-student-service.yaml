@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-13:ase-exagrad-student-service","ingressName":"ase-13:ase-ase-exagrad-student-service","hostname":"sau-portal.de","path":"/api/v1/exagrad/student","allNodes":false}]'
+    traefik.ingress.kubernetes.io/rewrite-target: /
+  labels:
+    app: exagrad-student-service
+    environment: ase-13
+    managed-by: kustomize
+  name: ase-ase-exagrad-student-service
+  namespace: ase-13
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: ase-exagrad-student-service
+                port:
+                  number: 8080
+            path: /api/v1/exagrad/student
+            pathType: Prefix

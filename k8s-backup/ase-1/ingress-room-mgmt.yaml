@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":443,"protocol":"HTTPS","serviceName":"ase-1:room-mgmt","ingressName":"ase-1:room-mgmt","hostname":"sau-portal.de","path":"/ase-1/room-mgmt","allNodes":false}]'
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+  name: room-mgmt
+  namespace: ase-1
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: room-mgmt
+                port:
+                  number: 80
+            path: /ase-1/room-mgmt
+            pathType: Prefix
+  tls:
+    - hosts:
+        - sau-portal.de
+      secretName: tls-to-come

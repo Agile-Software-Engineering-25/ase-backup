@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/5SQP2/jMAzFvwtn22fL8j+tmW4LcIcuRQdKpho1jiRITIAi8Hcv1BbdCrQbCT6+9yPvgNE9UMoueFBw66CCs/MrKPhH6eYMQQUXYlyREdQd0PvAyC74XNqgX8hwJm6SC41B5o0aF/644iCGmeSgh3oaZ6qlmGytsZX1Mspxos7S2mrYK9hQ0/ZuhzE256um5IkpFyOPFwIF2rFNIXNtU/BMfq3zF953DCfMJ1DQL/1iZE9iFIjGIIrBzHaxtret7MQkaTIdrUMh+UFakeSIpugwU92JspgjmXJADIkzqMePCtTcVhBT4GDCBgr+H45QAWN6Jj5+CvanCjJtZDik3/2gBPNrLLPDds1M6e8R9v0tAAD//zGtvk3UAQAA
+    objectset.rio.cattle.io/id: 258e45b5-768e-427f-ba04-96467e1fed0b
+  labels:
+    app.kubernetes.io/name: bitfrost-frontend-service
+    objectset.rio.cattle.io/hash: 3939c43e262aaccaa25c8f9ff3f041274e7c1ed5
+  name: bitfrost-frontend-service
+  namespace: ase-12
+spec:
+  internalTrafficPolicy: Cluster
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 80
+  selector:
+    app.kubernetes.io/name: bitfrost-frontend
+  sessionAffinity: None
+  type: ClusterIP

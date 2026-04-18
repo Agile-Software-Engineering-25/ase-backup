@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-3:ase-parkingservice","ingressName":"ase-3:ase-parkingservice","hostname":"sau-portal.de","path":"/api/parkingservice","allNodes":false}]'
+  labels:
+    app: parkingservice
+    environment: ase-3
+    managed-by: kustomize
+  name: ase-parkingservice
+  namespace: ase-3
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: ase-parkingservice
+                port:
+                  number: 8080
+            path: /api/parkingservice
+            pathType: Prefix

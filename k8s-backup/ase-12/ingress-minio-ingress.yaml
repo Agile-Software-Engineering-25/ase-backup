@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-12:minio","ingressName":"ase-12:minio-ingress","hostname":"minio.sau-portal.de","path":"/user-api","allNodes":false}]'
+    traefik.ingress.kubernetes.io/rewrite-target: /
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-strip-user-api@file
+    traefik.ingress.kubernetes.io/router.tls: 'true'
+  name: minio-ingress
+  namespace: ase-12
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: minio.sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: minio
+                port:
+                  number: 9000
+            path: /user-api
+            pathType: Prefix

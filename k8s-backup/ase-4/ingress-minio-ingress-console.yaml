@@ -1,0 +1,37 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-4:minio","ingressName":"ase-4:minio-ingress-console","hostname":"file-service-interface.sau-portal.de","path":"/","allNodes":false},{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-4:minio","ingressName":"ase-4:minio-ingress-console","hostname":"file-service.sau-portal.de","path":"/","allNodes":false}]'
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/7SRv27cMAzG34Wz5djJOfH5Dbp1KLoUGSj5851qn2SQdNLg4HcvdMnQoQWydKP+/D7+CF6J1/gdojEnGijBXrPMMZ3qudc65ruXliqaYxppoC/pJFClii4wHtmYhitxStnYYk5ajgFi7sKJT5ASEJZNDeKi6gahgRaYIgV5W82p8SmmE1WU/U8EU1gtMdeBzRYUPJbGT/DHFlPjJs+jO9xP7HwHOBwPfdc+tg2HjioyYUxxruO7Zz1vHpJguE0ieTNIjWTytuaYTGmgV3hF2ASfxW0pmMkG2ita2GO5jf0v/zPrmQYaH5sR/aF9OPYdH/FweJj6/qlF5xtu7zseez9y17YlNPEFNNAlppjdh4wLOWleimZ51pVD+cMKdyiMrghFQ7YFSsOPK52zGg00xQVOIS8xwMVkkIkDauXNrVmMl3osoWeztfAr2/md9xxmlLVf6QMv5Z9uVFGJuF1vF1+We2yadt/36pZDA93Re/ntbS3YV8EUf9H+vO/VXw3/o1fzOa/nff8dAAD//5JCQOAUAwAA
+    objectset.rio.cattle.io/id: 7eb91ef0-fbad-42fa-b5ee-e94851610ac5
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: 'true'
+  labels:
+    objectset.rio.cattle.io/hash: d60de8413985a9e343f8871e5b0a125ad8bda511
+  name: minio-ingress-console
+  namespace: ase-4
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: file-service-interface.sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: minio
+                port:
+                  number: 9001
+            path: /
+            pathType: Prefix
+    - host: file-service.sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: minio
+                port:
+                  number: 9000
+            path: /
+            pathType: Prefix

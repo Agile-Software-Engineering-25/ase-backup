@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-7:dms","ingressName":"ase-7:dms","hostname":"sau-portal.de","path":"/dms","allNodes":false}]'
+  labels:
+    app: dms
+  name: dms
+  namespace: ase-7
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: dms
+                port:
+                  number: 8080
+            path: /dms
+            pathType: Prefix

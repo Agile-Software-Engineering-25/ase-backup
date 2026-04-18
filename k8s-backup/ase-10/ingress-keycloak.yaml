@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":443,"protocol":"HTTPS","serviceName":"ase-10:keycloak","ingressName":"ase-10:keycloak","hostname":"keycloak.sau-portal.de","path":"/","allNodes":false}]'
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: 'true'
+  name: keycloak
+  namespace: ase-10
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: keycloak.sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - keycloak.sau-portal.de
+      secretName: keycloak-cert

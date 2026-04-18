@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-15:pgadmin","ingressName":"ase-15:pg-admin-ingress","hostname":"sau-portal.de","path":"/ase-15/pgadmin","allNodes":false}]'
+  name: pgadmin
+  namespace: ase-15
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 0
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: pgadmin
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: pgadmin
+    spec:
+      containers:
+        - env:
+            - name: PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION
+              value: 'True'
+            - name: PGADMIN_CONFIG_MAX_LOGIN_ATTEMPTS
+              value: '5'
+            - name: PGADMIN_CONFIG_MFA_ENABLED
+              value: 'False'
+          envFrom:
+            - secretRef:
+                name: pgadmin-credentials
+          image: dpage/pgadmin4:8.12
+          imagePullPolicy: IfNotPresent
+          name: pgadmin
+          ports:
+            - containerPort: 80
+              name: http
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 128Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /var/lib/pgadmin
+              name: pgadmin-data
+            - mountPath: /pgadmin4/servers.json
+              name: servers
+              subPath: servers.json
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: pgadmin-data
+          persistentVolumeClaim:
+            claimName: pgadmin-data
+        - configMap:
+            defaultMode: 420
+            name: pgadmin-servers
+          name: servers

@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-14:exam-service","ingressName":"ase-14:exam-service","hostname":"sau-portal.de","path":"/exa-grad/exam-service","allNodes":false}]'
+    traefik.ingress.kubernetes.io/rewrite-target: /
+  name: exam-service
+  namespace: ase-14
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sau-portal.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: exam-service
+                port:
+                  number: 80
+            path: /exa-grad/exam-service
+            pathType: Prefix

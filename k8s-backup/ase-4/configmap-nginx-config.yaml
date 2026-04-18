@@ -1,0 +1,24 @@
+apiVersion: v1
+data:
+  nginx.conf: "events {\n    worker_connections 1024;\n}\n\nhttp {\n    server {\n\
+    \        listen 80;\n\n        server_name _;\n\n        # Handle /api/* requests\n\
+    \        location /api/ {\n            # Remove the /api prefix before forwarding\n\
+    \            rewrite ^/api/(.*)$ /$1 break;\n            proxy_pass http://minio:9000;\n\
+    \            proxy_set_header Host $host;\n            proxy_set_header X-Real-IP\
+    \ $remote_addr;\n            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n\
+    \            proxy_set_header X-Forwarded-Proto $scheme;\n        }\n\n      \
+    \  # Handle all other requests (like /example) to serve root-ui\n        location\
+    \ / {\n            # Always serve index.html for these requests\n            rewrite\
+    \ ^/(.*)$ /root-ui/index.html break;\n            proxy_pass http://minio:9000;\n\
+    \            proxy_set_header Host $host;\n            proxy_set_header X-Real-IP\
+    \ $remote_addr;\n            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n\
+    \            proxy_set_header X-Forwarded-Proto $scheme;\n        }\n    }\n}\n"
+kind: ConfigMap
+metadata:
+  annotations:
+    objectset.rio.cattle.io/applied: H4sIAAAAAAAA/3yQu27DMAxFf8XgHLt+SI6gjp27djJQ0CKVqEkoQxLSAoH/vXDSrB0vSZwD3hvgEj445RAFLFw72AFhQbA3kEOQn8ZF8WCBrywlV7dJqqqqvmM6cfp0UYRdCVFy1bW9ep1knWSSYynL8zRzunL6S7Du4BSEwMJbFB8O77jADi5c8GlFkVjwztxinL/YlcylSSE2Dks5cxPiS9gYg+4Hvde+9sPY1oqcqc2ofd2S3jtlSGmPm/KMM5//xR0xH8GCoYG06XlPOHvfumEg6rp2dqbj0Y+eeq37jtQGFbww2EdLtbt/A49pXtBtK8xcK1jX3wAAAP//ZSW/p2UBAAA
+    objectset.rio.cattle.io/id: 3523575f-f360-4dc8-865f-0d57c48d45fa
+  labels:
+    objectset.rio.cattle.io/hash: 8d3d582e7dabff0c33dd110bc81e6f6fd25521d4
+  name: nginx-config
+  namespace: ase-4

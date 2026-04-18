@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["164.30.69.174","80.158.76.121","80.158.77.49"],"port":80,"protocol":"HTTP","serviceName":"ase-15:ase-notification-service","ingressName":"ase-15:ase-notification-service","hostname":"sau-portal.de","path":"/notification-service","allNodes":false}]'
+  labels:
+    app: notification-service
+    environment: ase-15
+    managed-by: kustomize
+  name: ase-notification-service
+  namespace: ase-15
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 2
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: notification-service
+      environment: ase-15
+      managed-by: kustomize
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: notification-service
+        environment: ase-15
+        managed-by: kustomize
+      namespace: ase-15
+    spec:
+      containers:
+        - env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  key: POSTGRES_USER
+                  name: postgres-secret
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: POSTGRES_PASSWORD
+                  name: postgres-secret
+            - name: SPRING_MAIL_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  key: SPRING_MAIL_USERNAME
+                  name: notification-smtp-secret
+            - name: SPRING_MAIL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: SPRING_MAIL_PASSWORD
+                  name: notification-smtp-secret
+            - name: SECURITY_TOKEN_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  key: SECURITY_TOKEN_CLIENT_ID
+                  name: keycloak-credentials
+            - name: SECURITY_TOKEN_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: SECURITY_TOKEN_CLIENT_SECRET
+                  name: keycloak-credentials
+          image: ghcr.io/agile-software-engineering-25/team-15-backend-notification-service:49c8e2c386a54983ac2409e4f4e04ea15af2d58c
+          imagePullPolicy: Always
+          name: app
+          ports:
+            - containerPort: 8080
+              name: 8080tcp
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 300m
+              memory: 1Gi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30

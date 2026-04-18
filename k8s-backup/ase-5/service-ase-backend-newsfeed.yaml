@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: backend-newsfeed
+    environment: ase-5
+    managed-by: kustomize
+  name: ase-backend-newsfeed
+  namespace: ase-5
+spec:
+  internalTrafficPolicy: Cluster
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: 8080
+  selector:
+    app: backend-newsfeed
+    environment: ase-5
+    managed-by: kustomize
+  sessionAffinity: None
+  type: ClusterIP
